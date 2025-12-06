@@ -1,17 +1,25 @@
-
 const { ethers } = require("hardhat");
+const fs = require("fs"); // Dosya okumak için gerekli
 
 async function main() {
-  // SON deploy adresi:
-  const CONTRACT_ADDRESS = "0x6ecBff7488f799626b965773430862506074a4A4";
+  // --- ADRES OKUMA ---
+  // Deploy edilen adresi dosyadan çek
+  let CONTRACT_ADDRESS;
+  try {
+    CONTRACT_ADDRESS = fs.readFileSync("contract-address.txt", "utf8").trim();
+  } catch (err) {
+    console.error("❌ HATA: 'contract-address.txt' bulunamadi. Önce 'npm run deploy' yapmalisin.");
+    process.exit(1);
+  }
+  
+  console.log("Kullanilan Kontrat Adresi:", CONTRACT_ADDRESS);
 
   // Kontrat instance
   const contract = await ethers.getContractAt("CertificateRegistry", CONTRACT_ADDRESS);
 
-  // --- 1) Holder hash (KVKK mantığı) ---
-
-  const studentId = "202312345";         // örnek öğrenci no
-  const fullName = "Yasin Guzel";        // örnek isim
+  // --- 1) Holder hash ---
+  const studentId = "202312345";         
+  const fullName = "Yasin Guzel";        
   const salt = "uni-ktun-2025";          
 
   const holderString = `${studentId}|${fullName}|${salt}`;
@@ -20,19 +28,17 @@ async function main() {
   console.log("Holder string:", holderString);
   console.log("Holder hash  :", holderHash);
 
-  // --- 2) Sertifika id---
-
-  const certIdString = "CERT-001"; // sertifika id
+  // --- 2) Sertifika id ---
+  const certIdString = "CERT-001";
   const certId = ethers.keccak256(ethers.toUtf8Bytes(certIdString));
 
   console.log("Certificate id string:", certIdString);
   console.log("Certificate id hash  :", certId);
 
-  // --- 3) Kontrattaki issue fonksiyonu ---
-
+  // --- 3) Issue ---
   const title = "Blockchain 101 Tamamlama Sertifikasi";
   const issuer = "KTUN Dijital Donusum Dersi";
-  const expiresAt = 0; // 0 = süresiz
+  const expiresAt = 0; 
 
   console.log("\nIssuing certificate on-chain...");
   const tx = await contract.issue(certId, holderHash, title, issuer, expiresAt);

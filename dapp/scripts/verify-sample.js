@@ -1,13 +1,21 @@
-
 const { ethers } = require("hardhat");
+const fs = require("fs");
 
 async function main() {
-  // SON deploy adresi:
-  const CONTRACT_ADDRESS = "0x6ecBff7488f799626b965773430862506074a4A4";
+  // --- ADRES OKUMA ---
+  let CONTRACT_ADDRESS;
+  try {
+    CONTRACT_ADDRESS = fs.readFileSync("contract-address.txt", "utf8").trim();
+  } catch (err) {
+    console.error("❌ HATA: 'contract-address.txt' bulunamadi. Önce 'npm run deploy' yapmalisin.");
+    process.exit(1);
+  }
+
+  console.log("Kullanilan Kontrat Adresi:", CONTRACT_ADDRESS);
 
   const contract = await ethers.getContractAt("CertificateRegistry", CONTRACT_ADDRESS);
 
-  // Aynı holderString client tarafında :
+  // --- Veri Hazırlığı ---
   const studentId = "202312345";
   const fullName = "Yasin Guzel";
   const salt = "uni-ktun-2025";
@@ -18,13 +26,13 @@ async function main() {
   console.log("Holder string:", holderString);
   console.log("Holder hash  :", holderHash);
 
-  // Aynı sertifika id:
   const certIdString = "CERT-001";
   const certId = ethers.keccak256(ethers.toUtf8Bytes(certIdString));
 
   console.log("Certificate id string:", certIdString);
   console.log("Certificate id hash  :", certId);
 
+  // --- Doğrulama ---
   console.log("\nVerifying on-chain...");
   const result = await contract.verify(certId, holderHash);
 
