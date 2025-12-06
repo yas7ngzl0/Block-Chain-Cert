@@ -69,8 +69,8 @@ Her sertifika zincirde şu bilgilerle tutulur:
 ## 4.1. Repoyu klonla
 
 ```bash
-git clone <REPO_URL>
-cd <repo_klasoru>
+git clone https://github.com/yas7ngzl0/Block-Chain-Cert.git
+cd blockchain-cert
 ```
 
 ## 4.2. Hardhat bağımlılıklarını yükle
